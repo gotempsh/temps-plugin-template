@@ -1,9 +1,9 @@
 # Temps TypeScript plugin template
 
-Use **Use this template** on GitHub to create your own native Temps plugin. No
-Rust or npm publication is required. Temps builds the plugin from your GitHub
-source and embeds its UI in the native executable. Installation does not require
-restarting Temps.
+Use **Use this template** on GitHub to create your own Temps plugin. No Rust or
+npm publication is required. A plugin runs as an ordinary Temps service: Temps
+deploys its image like any other app, then an administrator adds that service
+as a plugin. Adding a plugin does not require restarting Temps.
 
 ## Customize and push
 
@@ -29,37 +29,70 @@ git commit -m "feat: customize plugin"
 git push origin main
 ```
 
-Commit `bun.lock` with the source; Temps uses the lockfile for a reproducible
-build. Test real behavior on each advertised platform; cross-compilation alone
-does not prove runtime compatibility. Review dependencies and build scripts
-before installing any plugin: building source executes code from that repository.
+Commit `bun.lock` with the source; the image is built from the lockfile.
+Review dependencies and build scripts before running any plugin: building
+source executes code from that repository.
 
-## Install in Temps
+## Run it in Temps
 
-In the Temps Plugins page, choose **Install from GitHub**, paste your repository
-URL, review the source/trust warning, and confirm installation. The installed
-plugin should appear in the platform sidebar; open it to see the embedded page.
-The Temps host needs Git and a working Docker daemon to build the executable.
-For a public repository, the URL is enough. Private repositories require GitHub
-credentials configured on the Temps host or in its Docker container; your local
-workstation's GitHub login is not automatically available to the server. Do not
-put credentials in the URL or commit them to this repository.
+The plugin needs no configuration to be reachable. Started without arguments,
+the SDK reads what every Temps deployment already receives:
 
-Where supported by your configured Temps CLI, you can also use:
+| Variable                | Use                                                    | Default  |
+| ----------------------- | ------------------------------------------------------ | -------- |
+| `PORT`                  | the port to listen on                                  | `8080`   |
+| `TEMPS_API_TOKEN`       | the deployment token; the secret shared with Temps is derived from it | required |
+| `TEMPS_PLUGIN_DATA_DIR` | where the plugin keeps its files                       | `/data`  |
+
+Only the health route answers a caller that is not the Temps instance that
+deployed the service. Mount the service's volume at `/data` to keep the
+plugin's files across deployments.
+
+While developing, build the `Dockerfile` in this directory and add the result
+in one step; no registry is needed:
 
 ```sh
-bunx --bun @temps-sdk/cli plugin install https://github.com/owner/repo
-bunx --bun @temps-sdk/cli plugin update my-plugin
+bunx --bun @temps-sdk/cli plugin add --build
 ```
 
-The CLI commands are currently available in the Temps plugin-source preview
-and may not be in the npm-published CLI yet; use the Plugins page if unavailable.
-The interactive install asks you to review and trust the source. `--yes` skips
-that prompt only when you have already reviewed it. Installing a new source
-revision is an explicit update, not an automatic effect of pushing to GitHub;
-use the plugin's update action in Temps after pushing changes. UI installation
-refreshes navigation automatically. After a CLI installation, return to the
-console tab to refresh its plugin list; no Temps restart is needed.
+For a release, publish an image and add it by digest, so what runs is exactly
+what was reviewed:
 
-The template's GitHub Actions workflow only tests commits and pull requests.
-It does not publish to npm or require `NPM_TOKEN` or a Temps cloud token.
+```sh
+bunx --bun @temps-sdk/cli plugin add --image ghcr.io/owner/repo@sha256:<digest>
+```
+
+In the console, **Settings > Plugins > Add plugin** takes an image and does the
+same. You can also deploy this repository like any other app (Temps builds the
+`Dockerfile`), wait for the deployment to be live, and then pick that service
+under **Add plugin**. Do not put credentials in the repository URL or commit
+them to this repository.
+
+A newly added plugin has no permissions; an administrator grants what it asks
+for. The plugin should then appear in the platform sidebar; open it to see the
+embedded page.
+
+## Publish an image
+
+The **Publish image** workflow builds the `Dockerfile` for `linux/amd64` and
+`linux/arm64` and pushes it to the GitHub Container Registry of this repository
+when you push a tag `v<version>` that matches `package.json`. Its summary prints
+the image with its digest. Make the package public in the repository's package
+settings if other Temps instances should be able to pull it.
+
+## Update a plugin
+
+An update is a new deployment of the same service:
+
+```sh
+bunx --bun @temps-sdk/cli plugin add --project <service> --image ghcr.io/owner/repo@sha256:<digest>
+```
+
+Temps does not follow it by itself. The plugin stays pinned to the build an
+administrator approved, the new build waits with what it asks for beyond the
+approved one, and it runs as the plugin only after
+`temps plugin approve-update`. Until then the plugin is disconnected.
+
+The **Test plugin** workflow only tests commits and pull requests, including a
+build of the image. Neither workflow publishes to npm or needs `NPM_TOKEN` or a
+Temps cloud token.
