@@ -18,6 +18,7 @@ jobs:
         with:
           bun-version: 1.4.2
       - run: bun install --frozen-lockfile
-      - run: bun test && bun run check && bun run build
+      - run: bun test
+      - run: bun run check
       - name: Build the image Temps runs
         run: docker build --tag plugin:ci .

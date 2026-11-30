@@ -1,10 +1,7 @@
 .git
 .github
 node_modules
-dist
 assets
-.temps-plugin
-.publisher
 .env
 .env.*
 *.enc

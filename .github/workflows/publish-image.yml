@@ -18,7 +18,7 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
           bun-version: 1.4.2
-      - name: Check the tag names this version of a customized plugin
+      - name: Check the tag names this version, and that a copy of the template is customized
         run: bun scripts/release-check.ts
       - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
         with:
@@ -39,8 +39,21 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.image.outputs.name }}:${{ github.ref_name }}
-      - name: Print the image to add in Temps
+      - name: Print the image to add in Temps and to list in the catalogue
+        shell: bash
         env:
           IMAGE: ${{ steps.image.outputs.name }}
           DIGEST: ${{ steps.build.outputs.digest }}
-        run: echo "temps plugin add --image ${IMAGE}@${DIGEST}" >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          : "${DIGEST:?the image build reported no digest}"
+          # The commit the tag points to, also when the tag is annotated.
+          COMMIT="$(git rev-parse --verify "${GITHUB_REF}^{commit}")"
+          {
+            printf '### Add the plugin to a Temps instance\n\n'
+            printf '```sh\ntemps plugin add --image %s@%s\n```\n\n' "$IMAGE" "$DIGEST"
+            printf '### List it in the plugin catalogue\n\n'
+            printf 'Use these values in `registry/<plugin-name>.json` of the catalogue:\n\n'
+            printf -- '- `image`: `%s:%s@%s`\n' "$IMAGE" "$GITHUB_REF_NAME" "$DIGEST"
+            printf -- '- `commit`: `%s`\n\n' "$COMMIT"
+            printf 'A new package on ghcr.io starts private: make it public once (package settings, Change visibility) before other Temps instances can pull it.\n'
+          } >> "$GITHUB_STEP_SUMMARY"
