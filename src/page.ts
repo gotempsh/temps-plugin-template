@@ -37,7 +37,7 @@ export function page(title: string): string {
   <main>
     <div class="eyebrow">Temps / Plugin workspace</div>
     <h1>${safeTitle}</h1>
-    <p class="intro">Your plugin is installed and ready. This page is served by its native executable, directly inside Temps.</p>
+    <p class="intro">Your plugin is installed and ready. This page is served by the plugin's own service and shown inside Temps.</p>
     <section class="card" aria-label="Plugin status">
       <div class="card-head"><span class="dot" aria-hidden="true"></span> Plugin online</div>
       <div class="card-body"><h2>Make this space yours</h2><p>Edit <code>src/page.ts</code> to build your interface. The plugin root still returns JSON.</p><div class="api"><code>GET /</code><strong data-message>Checking API…</strong></div></div>

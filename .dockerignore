@@ -1,0 +1,9 @@
+.git
+.github
+node_modules
+assets
+.env
+.env.*
+*.enc
+*.pem
+*.key

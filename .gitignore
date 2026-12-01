@@ -1,7 +1,4 @@
 node_modules/
-dist/
-.temps-plugin/
-.publisher/
 .env
 .env.*
 *.enc

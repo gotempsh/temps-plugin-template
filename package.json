@@ -3,15 +3,15 @@
   "version": "0.1.1",
   "private": true,
   "type": "module",
-  "description": "A hello-world native Temps plugin",
+  "description": "A hello-world Temps plugin that runs as a Temps service",
   "author": "David Viejo",
   "repository": "https://github.com/your-org/your-plugin",
   "scripts": {
     "test": "bun test",
     "check": "tsc --noEmit",
-    "build": "bun scripts/build.ts"
+    "start": "bun run src/index.ts"
   },
-  "dependencies": { "@temps-sdk/plugin": "0.1.0-beta.1" },
+  "dependencies": { "@temps-sdk/plugin": "0.1.0-beta.66" },
   "devDependencies": { "@types/bun": "1.3.3", "typescript": "5.9.3" },
   "temps": {
     "name": "my-plugin",
@@ -29,7 +29,6 @@
         "alt": "My plugin in dark mode, showing its online status and hello-world API response",
         "caption": "The same plugin UI adapts to dark mode."
       }
-    ],
-    "platforms": ["linux-amd64-gnu", "linux-arm64-gnu", "linux-amd64-musl", "linux-arm64-musl", "darwin-amd64", "darwin-arm64"]
+    ]
   }
 }
